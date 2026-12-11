@@ -1,0 +1,15 @@
+{
+  "name": "techeyyboy-styles",
+  "owner": { "name": "techeyyboy-star", "url": "https://github.com/techeyyboy-star" },
+  "metadata": { "description": "Free video style templates and skills by Techie" },
+  "plugins": [
+    {
+      "name": "cyber-neon-tokyo",
+      "source": "./",
+      "description": "Cyber Neon Tokyo video style: rainy neon city, hacker HUD, glitch cuts, neon captions (HyperFrames template + skill).",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": ["video", "hyperframes", "neon", "cyberpunk", "shorts", "reels"]
+    }
+  ]
+}

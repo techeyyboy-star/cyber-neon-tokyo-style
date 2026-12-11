@@ -1,8 +1,21 @@
 // Cyber Neon Tokyo captions: dark HUD bar, mono-cap words, spoken word lights in neon.
+//
+// Usage:
+//   node tools/gen-captions-neon.mjs compositions/captions.html                  (built-in demo word list below)
+//   node tools/gen-captions-neon.mjs compositions/captions.html words.txt [END] [TOTAL]
+//   node tools/gen-captions-neon.mjs compositions/captions.html transcript.json [END] [TOTAL]
+//
+// words.txt  : same format as the W list below.
+// transcript.json : [{ "text": "Hello", "start": 0.14, "end": 0.5, "tint": "p" }, ...]
+//                   (output of `npx hyperframes transcribe`; "tint" is optional: "p" pink, "c" cyan;
+//                    a "break": true on a word starts a new caption phrase at that word)
+// END   : when the last word stops glowing (default: last word end, or 56.88 for the demo list)
+// TOTAL : video length in seconds, same as index.html root data-duration (default END + 1.7)
 import fs from "node:fs";
 const out = process.argv[2];
+const src = process.argv[3];
 // [word start tint]  tint: p pink, c cyan ; "|" separates words, newline = phrase break
-const W = `
+let W = `
 Hello 0.14 p|guys 0.66 p|
 welcome 1.38|hai 1.72|aap 1.88|sabhi 2.21|ka 2.48|
 mere 2.70|naye 2.94 c|YouTube 3.30 p|channel 3.71|par 4.14|
@@ -52,7 +65,28 @@ aur 53.67|comment 53.77 c|mein 54.10|
 Milte 55.79|hain 55.98|
 agli 56.10|video 56.35|mein! 56.62|
 `;
-const END = 56.88;
+let END = 56.88;
+if (src && src.endsWith(".json")) {
+  const tr = JSON.parse(fs.readFileSync(src, "utf8"));
+  const arr = Array.isArray(tr) ? tr : (tr.words || []);
+  let lines = [], line = [];
+  arr.forEach((w, i) => {
+    const t = String(w.text ?? w.word ?? "").trim().replace(/\s+/g, "");
+    if (!t) return;
+    if (w.break && line.length) { lines.push(line); line = []; }
+    line.push(`${t} ${(+w.start).toFixed(2)}${w.tint ? " " + w.tint : ""}`);
+    if (/[.!?,]$/.test(t)) { lines.push(line); line = []; }
+  });
+  if (line.length) lines.push(line);
+  W = lines.map(l => l.join("|") + "|").join("\n");
+  END = +(+arr[arr.length - 1].end).toFixed(2);
+} else if (src) {
+  W = fs.readFileSync(src, "utf8");
+  END = null;
+}
+if (process.argv[4]) END = +process.argv[4];
+if (END == null) { const all = W.trim().split(/[|\n]/).map(s => s.trim()).filter(Boolean); END = +(+all[all.length - 1].split(" ")[1] + 0.6).toFixed(2); }
+const TOTAL = process.argv[5] ? +process.argv[5] : (src ? +(END + 1.7).toFixed(2) : 58.6);
 const groups = [];
 for (const line of W.trim().split("\n")) {
   const words = line.split("|").map(s => s.trim()).filter(Boolean).map(s => {
@@ -76,7 +110,7 @@ groups.forEach((g, gi) => {
   const next = groups[gi + 1];
   const gs = Math.max(0.12, +(g[0].s - 0.08).toFixed(2));
   const last = g[g.length - 1];
-  const ge = next ? +(next[0].s - 0.08).toFixed(2) : 58.4;
+  const ge = next ? +(next[0].s - 0.08).toFixed(2) : +(TOTAL - 0.2).toFixed(2);
   const dur = +(Math.min(ge, last.e + 0.5) - gs).toFixed(2);
   html += `    <div id="cg${gi}" class="cap clip" data-start="${gs}" data-duration="${dur}" data-track-index="0"><span class="bar" id="cb${gi}"><i class="br tl"></i><i class="br brr"></i>`;
   js += `  tl.fromTo("#cb${gi}",{opacity:0,x:-14},{opacity:1,x:0,duration:0.16,ease:"power3.out"},${gs.toFixed(2)});\n`;

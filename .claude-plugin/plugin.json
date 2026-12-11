@@ -1,0 +1,10 @@
+{
+  "name": "cyber-neon-tokyo",
+  "version": "1.0.0",
+  "description": "Make vertical videos (Shorts, Reels, intros) in the Cyber Neon Tokyo style: rainy neon city, hacker HUD windows, glitch cuts and neon terminal captions. Ready HyperFrames template + skill.",
+  "author": { "name": "techeyyboy-star", "url": "https://github.com/techeyyboy-star" },
+  "homepage": "https://github.com/techeyyboy-star/cyber-neon-tokyo-style",
+  "repository": "https://github.com/techeyyboy-star/cyber-neon-tokyo-style",
+  "license": "MIT",
+  "keywords": ["video", "hyperframes", "neon", "cyberpunk", "shorts", "reels"]
+}

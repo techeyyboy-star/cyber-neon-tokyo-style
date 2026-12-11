@@ -73,6 +73,25 @@ MP4 `renders/` folder mein milegi (≈5 min lagte hain, glow layers zyada hain).
 
 ---
 
+## 🤖 Claude Skill — ek line mein install (sabse aasaan)
+
+Ye repo ek **Claude Code skill/plugin** bhi hai. Install karne ke baad bas audio do aur bolo "Neon Tokyo style mein video bana do".
+
+**Claude Code mein ye 2 commands chalao:**
+```
+/plugin marketplace add techeyyboy-star/cyber-neon-tokyo-style
+/plugin install cyber-neon-tokyo@techeyyboy-styles
+```
+
+Phir Claude Code restart karo aur likho:
+> Cyber Neon Tokyo style mein meri voice `voice.mp3` se ek Shorts video bana do.
+
+Skill khud template copy karega, voice ka transcript banayega, scenes aur captions aapke words pe set karega, aur MP4 render karega.
+
+**Manual install (plugin ke bina):** `skills/cyber-neon-tokyo` folder ko copy karke `~/.claude/skills/` mein daal do (Windows: `C:\Users\<aap>\.claude\skills\`). Template na mile to skill ye repo khud clone kar lega.
+
+---
+
 ## AI se banwana hai? (Claude Code / any coding agent)
 
 Is folder ko apne AI coding agent mein kholo aur ye prompt do:
