@@ -46,6 +46,9 @@ npm run dev
 ```
 Browser mein Studio khulega, wahan video play karke dekh sakte ho.
 
+> **Windows PowerShell mein error aaye** (`running scripts is disabled on this system`)? To `npm` ki jagah `npm.cmd` likho, jaise `npm.cmd run dev`, `npm.cmd run render`.
+> Aur command hamesha is project ke folder ke andar chalao (jahan `package.json` hai).
+
 ### 5. Apne words aur text badlo
 - **Captions:** `tools/gen-captions-neon.mjs` mein word list edit karo (har word ke saath uska start time seconds mein), phir:
   ```bash
