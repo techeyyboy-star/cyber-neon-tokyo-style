@@ -1,0 +1,117 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #07040f; }
+    #sky { position: absolute; inset: 0;
+      background: linear-gradient(180deg, #05030c 0%, #0d0620 38%, #1d0935 62%, #120624 78%, #06030d 100%); }
+    #haze { position: absolute; left: -200px; right: -200px; top: 900px; height: 700px;
+      background: radial-gradient(50% 50% at 50% 50%, rgba(255,46,136,0.20), rgba(255,46,136,0) 100%); }
+    #haze2 { position: absolute; left: -300px; width: 900px; top: 500px; height: 900px;
+      background: radial-gradient(50% 50% at 50% 50%, rgba(0,240,255,0.14), rgba(0,240,255,0) 100%); }
+    #city-far, #city-near { position: absolute; left: -80px; right: -80px; top: 0; bottom: 0; }
+    .bd { position: absolute; bottom: 360px; background-color: #0b0719; }
+    .bd.far { background-color: #120a26; }
+    .win { position: absolute; inset: 14px 12px 0 12px; }
+    .sign { position: absolute; width: 92px; padding: 18px 0; border: 3px solid; border-radius: 10px; background: rgba(10,4,24,0.75);
+      font-family: "Noto Sans JP", sans-serif; font-weight: 900; font-size: 54px; line-height: 1.08; color: #fff; text-align: center;
+      writing-mode: vertical-rl; text-orientation: upright; }
+    .sign.p { border-color: #ff2e88; box-shadow: 0 0 22px rgba(255,46,136,0.85), inset 0 0 16px rgba(255,46,136,0.5); text-shadow: 0 0 8px #ff2e88, 0 0 22px #ff2e88; }
+    .sign.c { border-color: #00f0ff; box-shadow: 0 0 22px rgba(0,240,255,0.8), inset 0 0 16px rgba(0,240,255,0.45); text-shadow: 0 0 8px #00f0ff, 0 0 22px #00f0ff; }
+    .sign.a { border-color: #ffc23d; box-shadow: 0 0 22px rgba(255,194,61,0.75), inset 0 0 16px rgba(255,194,61,0.4); text-shadow: 0 0 8px #ffc23d, 0 0 22px #ffc23d; }
+    .sign.v { border-color: #9b5cff; box-shadow: 0 0 22px rgba(155,92,255,0.8), inset 0 0 16px rgba(155,92,255,0.45); text-shadow: 0 0 8px #9b5cff, 0 0 22px #9b5cff; }
+    #ground { position: absolute; left: 0; right: 0; bottom: 0; height: 380px;
+      background: linear-gradient(180deg, #0e0620 0%, #07030f 100%); border-top: 2px solid rgba(255,46,136,0.35); }
+    #refl { position: absolute; left: -80px; right: -80px; bottom: 0; height: 360px; filter: blur(14px); opacity: 0.75; }
+    .rf { position: absolute; top: 10px; height: 340px;
+      background: linear-gradient(180deg, var(--c) 0%, rgba(0,0,0,0) 100%); }
+    #rain-wrap { position: absolute; left: -200px; right: -200px; top: -200px; bottom: -200px; transform: rotate(9deg); }
+    #rain { position: absolute; left: 0; right: 0; top: -2320px; height: 4640px; }
+    .drop { position: absolute; width: 2px; background: linear-gradient(180deg, rgba(180,220,255,0) 0%, rgba(200,230,255,0.42) 100%); }
+    #center-dim { position: absolute; inset: 0;
+      background: radial-gradient(60% 40% at 50% 42%, rgba(5,2,12,0.62) 0%, rgba(5,2,12,0.30) 60%, rgba(5,2,12,0) 100%); }
+    #scan { position: absolute; inset: 0;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0px, rgba(0,0,0,0.16) 2px, rgba(0,0,0,0) 2px, rgba(0,0,0,0) 5px); }
+    #vig { position: absolute; inset: 0;
+      background: radial-gradient(85% 65% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.65) 100%); }
+  </style>
+  <div id="root" data-composition-id="bg" data-width="1080" data-height="1920">
+    <div id="sky"></div>
+    <div id="haze" data-layout-ignore></div>
+    <div id="haze2" data-layout-ignore></div>
+    <div id="city-far" data-layout-ignore></div>
+    <div id="city-near" data-layout-ignore></div>
+    <div id="ground" data-layout-ignore></div>
+    <div id="refl" data-layout-ignore></div>
+    <div id="rain-wrap" data-layout-ignore><div id="rain"></div></div>
+    <div id="center-dim"></div>
+    <div id="scan"></div>
+    <div id="vig"></div>
+  </div>
+  <script>
+    // deterministic pseudo-random (seeded LCG) so every render is identical
+    let seed = 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const winCol = ["rgba(255,194,120,0.30)", "rgba(0,240,255,0.22)", "rgba(155,92,255,0.28)", "rgba(255,46,136,0.22)"];
+    function building(parent, x, w, h, far) {
+      const b = document.createElement("div");
+      b.className = far ? "bd far" : "bd";
+      b.style.left = x + "px"; b.style.width = w + "px"; b.style.height = h + "px";
+      const wn = document.createElement("div");
+      wn.className = "win";
+      const c = winCol[Math.floor(rnd() * winCol.length)];
+      const bgc = far ? "#120a26" : "#0b0719";
+      wn.style.background = `repeating-linear-gradient(90deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 12px, ${bgc} 12px, ${bgc} 26px),` +
+        `repeating-linear-gradient(0deg, ${bgc} 0px, ${bgc} 18px, ${c} 18px, ${c} 30px)`;
+      b.appendChild(wn);
+      parent.appendChild(b);
+      return b;
+    }
+    const far = document.getElementById("city-far");
+    [[0,170,980],[150,130,1180],[260,150,860],[380,120,1060],[470,160,760],[600,140,960],[720,120,1220],[820,170,900],[970,150,1080],[1090,140,820]]
+      .forEach(([x,w,h]) => building(far, x, w, h, true));
+    const near = document.getElementById("city-near");
+    [[-10,210,760],[180,120,520],[860,130,560],[960,220,820]].forEach(([x,w,h]) => building(near, x, w, h, false));
+    // vertical neon signs hanging on the near buildings (outside the content column)
+    const signs = [["p","テック",100,600],["c","ネオン",1072,600],["a","東京",110,1300],["v","未来",1060,1290]];
+    signs.forEach(([k,t,x,top], i) => {
+      const s = document.createElement("div");
+      s.className = "sign " + k; s.id = "sign" + i; s.textContent = t;
+      s.style.left = x + "px"; s.style.top = top + "px";
+      near.appendChild(s);
+    });
+    // floor reflections of the signs
+    const refl = document.getElementById("refl");
+    [["#ff2e88",60,120],["#00f0ff",1060,130],["#ffc23d",160,90],["#9b5cff",960,110],["#ff2e88",520,240]].forEach(([c,x,w]) => {
+      const r = document.createElement("div"); r.className = "rf";
+      r.style.setProperty("--c", c); r.style.left = x + "px"; r.style.width = w + "px";
+      refl.appendChild(r);
+    });
+    // rain: two identical 2320px tiles stacked, slid down one tile per loop
+    const rain = document.getElementById("rain");
+    const drops = [];
+    for (let i = 0; i < 120; i++) drops.push([rnd() * 1480, rnd() * 2320, 50 + rnd() * 90]);
+    [0, 2320].forEach(off => drops.forEach(([x, y, h]) => {
+      const d = document.createElement("div"); d.className = "drop";
+      d.style.left = x.toFixed(1) + "px"; d.style.top = (y + off).toFixed(1) + "px"; d.style.height = h.toFixed(0) + "px";
+      rain.appendChild(d);
+    }));
+
+    const tl = gsap.timeline({ paused: true });
+    const D = 58.6;
+    tl.fromTo("#rain", { y: 0 }, { y: 2320, duration: 1.45, ease: "none", repeat: Math.ceil(D / 1.45) }, 0);
+    // slow parallax drift of the city
+    tl.fromTo("#city-far", { x: 30 }, { x: -30, duration: D, ease: "none" }, 0);
+    tl.fromTo("#city-near", { x: 50 }, { x: -50, duration: D, ease: "none" }, 0);
+    tl.fromTo("#refl", { x: 50 }, { x: -50, duration: D, ease: "none" }, 0);
+    tl.fromTo("#haze", { opacity: 0.8 }, { opacity: 1, duration: 3.3, ease: "sine.inOut", yoyo: true, repeat: 17 }, 0);
+    tl.fromTo("#haze2", { x: 0 }, { x: 420, duration: D, ease: "sine.inOut" }, 0);
+    // neon flicker: a few deterministic blinks per sign
+    const flick = { 0: [3.1, 14.2, 27.9, 41.3, 52.6], 1: [7.4, 21.6, 33.9, 47.2], 2: [10.2, 24.8, 38.1, 55.0], 3: [5.6, 18.3, 30.7, 44.4] };
+    Object.entries(flick).forEach(([i, ts]) => ts.forEach(t => {
+      tl.set("#sign" + i, { opacity: 0.25 }, t);
+      tl.set("#sign" + i, { opacity: 1 }, t + 0.06);
+      tl.set("#sign" + i, { opacity: 0.4 }, t + 0.13);
+      tl.set("#sign" + i, { opacity: 1 }, t + 0.18);
+    }));
+    window.__timelines["bg"] = tl;
+  </script>
+</template>

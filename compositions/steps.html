@@ -1,0 +1,256 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    .hud { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 28px; letter-spacing: 0.12em; color: #7ffaff; }
+    .st { position: absolute; inset: 0; opacity: 0; }
+    .top { position: absolute; left: 120px; right: 200px; top: 318px; display: flex; justify-content: space-between; }
+    .top .k { color: #ff5aa8; }
+    .num { position: absolute; left: 112px; top: 350px; font-family: "Oswald", sans-serif; font-weight: 600; font-size: 200px; line-height: 1;
+      color: rgba(0,0,0,0); -webkit-text-stroke: 4px #ff2e88; filter: drop-shadow(0 0 10px #ff2e88); }
+    .num.c { -webkit-text-stroke-color: #00f0ff; filter: drop-shadow(0 0 10px #00f0ff); }
+    .ttl { position: absolute; left: 390px; right: 200px; top: 396px; }
+    .t1 { font-family: "Oswald", sans-serif; font-weight: 600; font-size: 70px; line-height: 1; text-transform: uppercase; color: #effeff;
+      text-shadow: 0 0 4px #ffffff, 0 0 14px #00f0ff, 0 0 32px #00f0ff; white-space: nowrap; }
+    .t1.p { color: #fff0f7; text-shadow: 0 0 4px #ffffff, 0 0 14px #ff2e88, 0 0 32px #ff2e88; }
+    .t2 { margin-top: 12px; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 32px; color: rgba(255,255,255,0.85); text-transform: uppercase; white-space: nowrap; }
+    .card { position: absolute; left: 120px; width: 760px; top: 590px; height: 460px; background: rgba(8,4,22,0.88);
+      border: 2px solid rgba(0,240,255,0.75); box-shadow: 0 0 30px rgba(0,240,255,0.3), inset 0 0 24px rgba(0,240,255,0.1); overflow: hidden; }
+    .card.p { border-color: rgba(255,46,136,0.8); box-shadow: 0 0 30px rgba(255,46,136,0.3), inset 0 0 24px rgba(255,46,136,0.1); }
+    .ch { position: absolute; left: 0; right: 0; top: 0; height: 50px; background: rgba(0,240,255,0.12); border-bottom: 2px solid rgba(0,240,255,0.45);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+    .card.p .ch { background: rgba(255,46,136,0.12); border-bottom-color: rgba(255,46,136,0.45); }
+    .dots i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-left: 8px; background: rgba(255,255,255,0.35); }
+    .body { position: absolute; left: 0; right: 0; top: 52px; bottom: 0; }
+    /* s1 terminal */
+    .ln { position: absolute; left: 34px; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 32px; color: #c8fbff; white-space: nowrap; }
+    .ln b { color: #ff5aa8; }
+    #grant { position: absolute; left: 150px; top: 300px; width: 460px; padding: 10px 0 12px; text-align: center; border: 4px solid #00f0ff;
+      background: rgba(0,240,255,0.12); box-shadow: 0 0 28px rgba(0,240,255,0.8); font-family: "Oswald", sans-serif; font-weight: 600; font-size: 52px;
+      color: #ffffff; text-shadow: 0 0 14px #00f0ff; }
+    /* s2 generator */
+    .tile { position: absolute; top: 34px; width: 220px; height: 240px; border: 2px solid rgba(255,255,255,0.35); overflow: hidden; }
+    .tile .play { position: absolute; left: 72px; top: 82px; width: 76px; height: 76px; border-radius: 50%; border: 3px solid #fff; background: rgba(0,0,0,0.35); }
+    .tile .play i { position: absolute; left: 28px; top: 20px; border-top: 17px solid rgba(0,0,0,0); border-bottom: 17px solid rgba(0,0,0,0); border-left: 26px solid #fff; }
+    #gen-row { position: absolute; left: 30px; right: 30px; top: 312px; }
+    #gen-bar { position: absolute; left: 0; right: 0; top: 46px; height: 10px; background: rgba(255,46,136,0.2); }
+    #gen-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #ff2e88; box-shadow: 0 0 14px #ff2e88; }
+    #gen-done { position: absolute; right: 0; top: 0; color: #7ffaff; }
+    /* s3 editor */
+    #mon { position: absolute; left: 40px; right: 40px; top: 24px; height: 180px; border: 2px solid rgba(255,255,255,0.3);
+      background: linear-gradient(120deg, #1b0c3a 0%, #ff2e88 50%, #00f0ff 100%); }
+    #mon-t { position: absolute; left: 0; right: 0; top: 52px; text-align: center; font-family: "Oswald", sans-serif; font-weight: 600; font-size: 64px; color: #fff;
+      text-shadow: 0 0 16px rgba(0,0,0,0.6); }
+    .trk { position: absolute; left: 40px; right: 40px; height: 44px; background: rgba(255,255,255,0.06); }
+    .clp { position: absolute; top: 4px; bottom: 4px; border-radius: 4px; }
+    #phead { position: absolute; top: 222px; width: 4px; height: 170px; background: #ffffff; box-shadow: 0 0 12px #fff; left: 40px; }
+    #render { position: absolute; right: 40px; top: 36px; padding: 8px 18px; border: 3px solid #00f0ff; background: rgba(8,4,22,0.85);
+      font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: 30px; color: #7ffaff; box-shadow: 0 0 18px rgba(0,240,255,0.8); }
+    /* s4 cinema */
+    #marq { position: absolute; left: 150px; right: 150px; top: 22px; height: 76px; border: 3px solid #ffc23d; border-radius: 10px;
+      box-shadow: 0 0 20px rgba(255,194,61,0.7); text-align: center; font-family: "Oswald", sans-serif; font-weight: 600; font-size: 50px; line-height: 70px;
+      color: #fff6dd; text-shadow: 0 0 12px #ffc23d; }
+    .post { position: absolute; top: 122px; width: 170px; height: 250px; border: 2px solid rgba(255,255,255,0.4); }
+    .post b { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: rgba(0,0,0,0.55); }
+    .post b i { position: absolute; left: 14px; right: 40px; top: 16px; height: 10px; background: rgba(255,255,255,0.75); }
+    .post b u { position: absolute; left: 14px; right: 80px; top: 34px; height: 8px; background: rgba(255,255,255,0.4); }
+    #rate { position: absolute; right: 24px; top: 136px; width: 160px; text-align: center; }
+    #rate .big { font-family: "Oswald", sans-serif; font-weight: 600; font-size: 96px; line-height: 1; color: #fff6dd; text-shadow: 0 0 16px #ffc23d; }
+    #stars { font-family: "Noto Sans JP", sans-serif; font-size: 30px; color: #ffc23d; letter-spacing: 2px; }
+    #top10 { position: absolute; right: 24px; top: 300px; width: 160px; padding: 6px 0; text-align: center; background: #ff2e88; color: #14061f;
+      font-family: "Oswald", sans-serif; font-weight: 600; font-size: 40px; }
+    /* s5 apps */
+    .app { position: absolute; top: 46px; width: 190px; text-align: center; }
+    .sq { position: relative; width: 190px; height: 190px; border-radius: 52px; border: 4px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.04);
+      font-family: "Oswald", sans-serif; font-weight: 600; font-size: 70px; line-height: 182px; color: rgba(255,255,255,0.5); }
+    .sq i { position: absolute; left: 72px; top: 57px; border-top: 38px solid rgba(0,0,0,0); border-bottom: 38px solid rgba(0,0,0,0); border-left: 60px solid rgba(255,255,255,0.5); }
+    .lab { margin-top: 22px; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 28px; color: rgba(255,255,255,0.85); text-transform: uppercase; }
+    /* s6 chips */
+    .chip { position: absolute; height: 72px; padding: 0 25px; border: 3px solid rgba(0,240,255,0.8); border-radius: 42px; background: rgba(0,240,255,0.08);
+      font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: 30px; line-height: 66px; color: #c8fbff; white-space: nowrap; }
+    .chip.p { border-color: rgba(255,46,136,0.85); background: rgba(255,46,136,0.08); color: #ffd0e6; }
+    #tech { position: absolute; left: 30px; right: 30px; top: 262px; text-align: center; font-family: "Oswald", sans-serif; font-weight: 600;
+      font-size: 96px; line-height: 1; text-transform: uppercase; color: #fff0f7; text-shadow: 0 0 4px #ffffff, 0 0 16px #ff2e88, 0 0 40px #ff2e88; }
+    /* progress */
+    #prog { position: absolute; left: 120px; width: 760px; top: 1076px; height: 10px; display: flex; gap: 10px; }
+    #prog i { flex: 1; height: 10px; background: rgba(255,255,255,0.14); }
+    #flash { position: absolute; inset: 0; background: #ffffff; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="steps" data-width="1080" data-height="1920">
+
+    <div id="s1" class="st">
+      <div class="top"><span class="hud k">STEP_01 // 06</span><span class="hud">ステップ</span></div>
+      <div class="num">01</div>
+      <div class="ttl"><div class="t1 p" id="s1-t1">ChatGPT</div><div class="t2" id="s1-t2">Secret codes + tricks</div></div>
+      <div class="card" id="s1-card">
+        <div class="ch"><span class="hud">chatgpt.exe</span><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="body">
+          <div class="ln" id="l1" style="top:34px"><b>&gt;</b> chatgpt --unlock</div>
+          <div class="ln" id="l2" style="top:94px">&nbsp;&nbsp;loading secret_codes...</div>
+          <div class="ln" id="l3" style="top:154px">&nbsp;&nbsp;[##########] 100%</div>
+          <div class="ln" id="l4" style="top:214px"><b>&gt;</b> naye tricks: 12 found</div>
+          <div id="grant">ACCESS GRANTED</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="s2" class="st">
+      <div class="top"><span class="hud k">STEP_02 // 06</span><span class="hud">ジェネレート</span></div>
+      <div class="num c">02</div>
+      <div class="ttl"><div class="t1" id="s2-t1">AI tools</div><div class="t2" id="s2-t2">Images + videos</div></div>
+      <div class="card p" id="s2-card">
+        <div class="ch"><span class="hud" style="color:#ff5aa8">ai_generate.app</span><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="body">
+          <div class="tile" id="tl1" style="left:30px;background:radial-gradient(circle at 50% 62%, #ffc23d 0 22%, rgba(0,0,0,0) 23%), linear-gradient(180deg,#2a0c55 0%,#ff2e88 70%,#1a0830 100%)"></div>
+          <div class="tile" id="tl2" style="left:270px;background:radial-gradient(circle at 40% 40%, #7ffaff 0 18%, rgba(0,0,0,0) 40%), linear-gradient(135deg,#0d1a4a 0%,#9b5cff 60%,#ff5aa8 100%)"></div>
+          <div class="tile" id="tl3" style="left:510px;background:linear-gradient(160deg,#00f0ff 0%,#3a2bff 55%,#140830 100%)"><div class="play" id="tl3-play"><i></i></div></div>
+          <div id="gen-row"><span class="hud" style="color:#ff5aa8">GENERATING...</span><span class="hud" id="gen-done">DONE ✓</span><div id="gen-bar"><div id="gen-fill"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="s3" class="st">
+      <div class="top"><span class="hud k">STEP_03 // 06</span><span class="hud">エディター</span></div>
+      <div class="num">03</div>
+      <div class="ttl"><div class="t1 p" id="s3-t1">AI video</div><div class="t2" id="s3-t2">Shaandaar video banana</div></div>
+      <div class="card" id="s3-card">
+        <div class="ch"><span class="hud">video_editor.app</span><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="body">
+          <div id="mon"><div id="mon-t">YOUR VIDEO</div></div>
+          <div id="render">RENDER ✓</div>
+          <div class="trk" style="top:226px"><div class="clp c3a" style="left:6px;width:200px;background:#ff2e88"></div><div class="clp c3a" style="left:216px;width:270px;background:#9b5cff"></div><div class="clp c3a" style="left:496px;width:178px;background:#ff2e88"></div></div>
+          <div class="trk" style="top:280px"><div class="clp c3b" style="left:50px;width:300px;background:#00f0ff"></div><div class="clp c3b" style="left:370px;width:280px;background:#00f0ff"></div></div>
+          <div class="trk" style="top:334px"><div class="clp c3c" style="left:6px;width:668px;background:#ffc23d"></div></div>
+          <div id="phead"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="s4" class="st">
+      <div class="top"><span class="hud k">STEP_04 // 06</span><span class="hud">シネマ</span></div>
+      <div class="num c">04</div>
+      <div class="ttl"><div class="t1" id="s4-t1">Movie apps</div><div class="t2" id="s4-t2">Best apps ki list</div></div>
+      <div class="card p" id="s4-card">
+        <div class="ch"><span class="hud" style="color:#ff5aa8">cinema.app</span><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="body">
+          <div id="marq">NOW SHOWING</div>
+          <div class="post" id="po1" style="left:30px;background:linear-gradient(160deg,#ff2e88,#2a0c55)"><b><i></i><u></u></b></div>
+          <div class="post" id="po2" style="left:215px;background:linear-gradient(160deg,#00f0ff,#1a0c4a)"><b><i></i><u></u></b></div>
+          <div class="post" id="po3" style="left:400px;background:linear-gradient(160deg,#ffc23d,#5a0c3a)"><b><i></i><u></u></b></div>
+          <div id="rate"><div class="big">4.9</div><div id="stars">★★★★★</div></div>
+          <div id="top10">TOP 10</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="s5" class="st">
+      <div class="top"><span class="hud k">STEP_05 // 06</span><span class="hud">アプリ</span></div>
+      <div class="num">05</div>
+      <div class="ttl"><div class="t1 p" id="s5-t1">Modded apps</div><div class="t2" id="s5-t2">Editing + entertainment</div></div>
+      <div class="card" id="s5-card">
+        <div class="ch"><span class="hud">app_store.exe</span><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="body">
+          <div class="app" style="left:40px"><div class="sq" id="ap1">MOD</div><div class="lab">Modded</div></div>
+          <div class="app" style="left:285px"><div class="sq" id="ap2">FX</div><div class="lab">Editing</div></div>
+          <div class="app" style="left:530px"><div class="sq" id="ap3"><i id="ap3-i"></i></div><div class="lab">Entertain</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="s6" class="st">
+      <div class="top"><span class="hud k">STEP_06 // 06</span><span class="hud">もっと</span></div>
+      <div class="num c">06</div>
+      <div class="ttl"><div class="t1" id="s6-t1">Aur bhi bahut</div><div class="t2" id="s6-t2">Mazedaar + kaam ka</div></div>
+      <div class="card p" id="s6-card">
+        <div class="ch"><span class="hud" style="color:#ff5aa8">more_content.dat</span><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="body">
+          <div class="chip" id="cp1" style="left:30px;top:30px">AI TOOLS</div>
+          <div class="chip p" id="cp2" style="left:250px;top:30px">PHONE TRICKS</div>
+          <div class="chip" id="cp3" style="left:542px;top:30px">HACKS</div>
+          <div class="chip p" id="cp4" style="left:30px;top:124px">GADGETS</div>
+          <div class="chip" id="cp5" style="left:232px;top:124px">TIPS</div>
+          <div class="chip p" id="cp6" style="left:380px;top:124px">+ AUR BHI</div>
+          <div id="tech">Technology</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="prog"><i id="pg1"></i><i id="pg2"></i><i id="pg3"></i><i id="pg4"></i><i id="pg5"></i><i id="pg6"></i></div>
+    <div id="flash" data-layout-ignore></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // local t = absolute - 19.8
+    const S = [0.15, 4.72, 9.7, 13.42, 16.4, 20.8];        // "Step" word for each
+    const T = [1.38, 5.71, 10.75, 14.4, 17.5, 21.76];      // topic word: title lights
+    const pal = ["#ff2e88", "#00f0ff", "#ff2e88", "#00f0ff", "#ff2e88", "#00f0ff"];
+    tl.fromTo("#prog", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.1);
+    S.forEach((t, i) => {
+      const s = "#s" + (i + 1);
+      // arrive: CRT open of the whole step, number flicker
+      tl.set(s, { opacity: 1 }, t);
+      tl.fromTo(s + "-card", { scaleY: 0.02, scaleX: 0.7, opacity: 0 }, { scaleY: 0.02, scaleX: 1, opacity: 1, duration: 0.12, ease: "power2.out" }, t);
+      tl.to(s + "-card", { scaleY: 1, duration: 0.24, ease: "expo.out" }, t + 0.12);
+      tl.fromTo(s + " .num", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.3, ease: "expo.out" }, t + 0.02);
+      tl.set(s + " .num", { opacity: 0.3 }, t + 0.36);
+      tl.set(s + " .num", { opacity: 1 }, t + 0.41);
+      tl.fromTo(s + " .top", { opacity: 0 }, { opacity: 1, duration: 0.2 }, t + 0.05);
+      tl.fromTo(s + "-t1", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.3, ease: "expo.out" }, T[i] - 0.08);
+      tl.fromTo(s + "-t2", { opacity: 0 }, { opacity: 1, duration: 0.25 }, T[i] + 0.15);
+      tl.set("#pg" + (i + 1), { backgroundColor: pal[i], boxShadow: "0 0 12px " + pal[i] }, t + 0.1);
+      if (i > 0) tl.set("#pg" + i, { backgroundColor: "rgba(255,255,255,0.5)", boxShadow: "0 0 0px rgba(0,0,0,0)" }, t + 0.1);
+      // leave: glitch jitter + RGB split, then cut
+      const out = i < 5 ? S[i + 1] : 26.05;
+      tl.set(s, { x: -20, skewX: 9 }, out - 0.14);
+      tl.set(s + "-t1", { textShadow: "-9px 0 #00f0ff, 9px 0 #ff2e88" }, out - 0.14);
+      tl.set(s, { x: 22, skewX: -7 }, out - 0.09);
+      tl.set(s, { x: -6, skewX: 2, opacity: 0.6 }, out - 0.04);
+      tl.set(s, { opacity: 0 }, out);
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.3, duration: 0.04, immediateRender: false }, out - 0.04);
+      tl.to("#flash", { opacity: 0, duration: 0.08 }, out);
+    });
+    // s1 terminal typing
+    [["#l1", 1.38, 0.55, 18], ["#l2", 2.2, 0.4, 24], ["#l3", 2.65, 0.45, 18], ["#l4", 3.22, 0.45, 22]].forEach(([l, t, d, n]) => {
+      tl.fromTo(l, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: d, ease: "steps(" + n + ")" }, t);
+    });
+    tl.fromTo("#grant", { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: 0.25, ease: "power4.in" }, 3.66);
+    tl.set("#grant", { opacity: 0.4 }, 4.0);
+    tl.set("#grant", { opacity: 1 }, 4.06);
+    // s2 generator
+    tl.fromTo(["#tl1", "#tl2", "#tl3"], { opacity: 0, filter: "blur(18px) saturate(0.4)" }, { opacity: 0.8, filter: "blur(14px) saturate(0.6)", duration: 0.4, stagger: 0.12 }, 5.0);
+    tl.to(["#tl1", "#tl2"], { opacity: 1, filter: "blur(0px) saturate(1)", duration: 0.5, ease: "power2.out", stagger: 0.25 }, 7.54);
+    tl.to("#tl3", { opacity: 1, filter: "blur(0px) saturate(1)", duration: 0.5, ease: "power2.out" }, 8.28);
+    tl.fromTo("#tl3-play", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2.5)" }, 8.45);
+    tl.fromTo("#gen-fill", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 3.4, ease: "power1.inOut" }, 5.71);
+    tl.fromTo("#gen-done", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 9.15);
+    // s3 editor
+    tl.fromTo(".c3a", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.3, ease: "expo.out", stagger: 0.12 }, 10.75);
+    tl.fromTo(".c3b", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.3, ease: "expo.out", stagger: 0.12 }, 11.1);
+    tl.fromTo(".c3c", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.4, ease: "expo.out" }, 11.4);
+    tl.fromTo("#phead", { x: 0 }, { x: 680, duration: 2.4, ease: "none" }, 10.8);
+    tl.fromTo("#mon", { filter: "hue-rotate(0deg)" }, { filter: "hue-rotate(160deg)", duration: 2.4, ease: "none" }, 10.8);
+    tl.fromTo("#render", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.25, ease: "power4.in" }, 12.4);
+    // s4 cinema
+    tl.fromTo(["#po1", "#po2", "#po3"], { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out", stagger: 0.12 }, 14.55);
+    tl.fromTo("#marq", { opacity: 0.2 }, { opacity: 1, duration: 0.08 }, 13.6);
+    [13.75, 13.8, 15.1, 15.15].forEach((t, i) => tl.set("#marq", { opacity: i % 2 ? 1 : 0.35 }, t));
+    tl.fromTo("#rate", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 14.9);
+    tl.fromTo("#top10", { opacity: 0, scale: 1.6, rotation: -10 }, { opacity: 1, scale: 1, rotation: -4, duration: 0.25, ease: "power4.in" }, 15.5);
+    // s5 apps light up on their words
+    [["#ap1", 17.5, "#ff2e88"], ["#ap2", 18.83, "#00f0ff"], ["#ap3", 19.35, "#ffc23d"]].forEach(([a, t, c]) => {
+      tl.to(a, { borderColor: c, color: "#ffffff", backgroundColor: "rgba(255,255,255,0.08)", boxShadow: "0 0 30px " + c + ", inset 0 0 22px " + c, duration: 0.15 }, t);
+      tl.fromTo(a, { scale: 1.15 }, { scale: 1, duration: 0.4, ease: "back.out(2)" }, t);
+    });
+    tl.to("#ap3-i", { borderLeftColor: "#ffffff", duration: 0.15 }, 19.35);
+    // s6 chips + technology sign
+    ["#cp1", "#cp2", "#cp3", "#cp4", "#cp5", "#cp6"].forEach((c, i) => {
+      const t = 21.76 + i * 0.32;
+      tl.fromTo(c, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.25, ease: "expo.out" }, t);
+      tl.set(c, { opacity: 0.3 }, t + 0.1);
+      tl.set(c, { opacity: 1 }, t + 0.15);
+    });
+    tl.fromTo("#tech", { opacity: 0 }, { opacity: 0.4, duration: 0.04 }, 25.05);
+    [25.12, 25.17, 25.24, 25.28].forEach((t, i) => tl.set("#tech", { opacity: i % 2 ? 1 : 0.2 }, t));
+    tl.to("#prog", { opacity: 0, duration: 0.15 }, 25.95);
+    window.__timelines["steps"] = tl;
+  </script>
+</template>

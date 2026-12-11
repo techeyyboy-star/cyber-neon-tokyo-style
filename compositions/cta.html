@@ -1,0 +1,135 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #c-wrap { position: absolute; inset: 0; }
+    .hud { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 28px; letter-spacing: 0.12em; color: #7ffaff; }
+    #c-l1 { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-family: "Oswald", sans-serif; font-weight: 400; font-size: 80px;
+      line-height: 1; color: #ffffff; text-transform: uppercase; }
+    #c-l2 { position: absolute; left: 0; right: 0; top: 420px; text-align: center; font-family: "Oswald", sans-serif; font-weight: 600; font-size: 92px;
+      line-height: 1; text-transform: uppercase; color: #fff0f7; text-shadow: 0 0 4px #ffffff, 0 0 14px #ff2e88, 0 0 32px #ff2e88, 0 0 70px rgba(255,46,136,0.8); }
+    #c-card { position: absolute; left: 120px; width: 760px; top: 590px; height: 460px; background: rgba(8,4,22,0.9);
+      border: 2px solid rgba(0,240,255,0.75); box-shadow: 0 0 30px rgba(0,240,255,0.3), inset 0 0 24px rgba(0,240,255,0.1); }
+    #c-av { position: absolute; left: 30px; top: 34px; width: 120px; height: 120px; border-radius: 50%; border: 5px solid #ff2e88;
+      box-shadow: 0 0 22px rgba(255,46,136,0.9), inset 0 0 18px rgba(255,46,136,0.5); background: #14061f; text-align: center;
+      font-family: "Oswald", sans-serif; font-weight: 600; font-size: 70px; line-height: 108px; color: #fff0f7; text-shadow: 0 0 14px #ff2e88; }
+    #c-name { position: absolute; left: 175px; top: 36px; font-family: "Oswald", sans-serif; font-weight: 600; font-size: 64px; line-height: 1; color: #ffffff; }
+    #c-sub { position: absolute; left: 177px; top: 116px; font-size: 28px; }
+    #c-bell { position: absolute; left: 650px; top: 210px; width: 50px; height: 60px; }
+    #c-bell b { position: absolute; left: 3px; top: 0; width: 44px; height: 44px; border: 4px solid rgba(255,255,255,0.45); border-bottom: 0; border-radius: 22px 22px 4px 4px; }
+    #c-bell i { position: absolute; left: 0; top: 42px; width: 50px; height: 5px; background: rgba(255,255,255,0.45); }
+    #c-bell u { position: absolute; left: 19px; top: 50px; width: 12px; height: 9px; border-radius: 0 0 6px 6px; background: rgba(255,255,255,0.45); }
+    #c-btn { position: absolute; left: 478px; top: 52px; width: 252px; height: 84px; background: #ff2e88; box-shadow: 0 0 26px rgba(255,46,136,0.9);
+      border-radius: 10px; text-align: center; font-family: "Oswald", sans-serif; font-weight: 600; font-size: 44px; line-height: 84px; color: #14061f; }
+    #c-btn2 { position: absolute; left: 478px; top: 52px; width: 252px; height: 84px; border: 3px solid rgba(255,255,255,0.5); background: rgba(255,255,255,0.08);
+      border-radius: 10px; text-align: center; font-family: "Oswald", sans-serif; font-weight: 500; font-size: 40px; line-height: 78px; color: #ffffff; opacity: 0; }
+    #c-like { position: absolute; left: 30px; top: 196px; width: 300px; height: 84px; border: 3px solid rgba(255,255,255,0.45); border-radius: 42px;
+      font-family: "Oswald", sans-serif; font-weight: 600; font-size: 44px; line-height: 78px; color: #ffffff; }
+    #c-arw { position: absolute; left: 36px; top: 22px; width: 0; height: 0; border-left: 20px solid rgba(0,0,0,0); border-right: 20px solid rgba(0,0,0,0);
+      border-bottom: 30px solid #ffffff; }
+    #c-like span { position: absolute; left: 96px; top: 0; }
+    #c-burst { position: absolute; left: 30px; top: 196px; width: 300px; height: 84px; border-radius: 42px; border: 4px solid #ff2e88; opacity: 0; }
+    #c-cnt { position: absolute; left: 360px; top: 212px; font-size: 32px; color: rgba(255,255,255,0.75); }
+    #c-field { position: absolute; left: 30px; right: 30px; top: 320px; height: 100px; border: 3px solid rgba(0,240,255,0.55); background: rgba(0,240,255,0.05); }
+    #c-ph { position: absolute; left: 26px; top: 28px; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 34px; color: rgba(255,255,255,0.55); }
+    #c-typed { position: absolute; left: 26px; top: 20px; font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: 48px; color: #c8fbff;
+      text-shadow: 0 0 14px #00f0ff; }
+    #c-cur { position: absolute; left: 30px; top: 24px; width: 4px; height: 52px; background: #00f0ff; }
+    #c-send { position: absolute; right: 26px; top: 22px; width: 120px; height: 56px; background: #00f0ff; border-radius: 8px; text-align: center;
+      font-family: "Oswald", sans-serif; font-weight: 600; font-size: 34px; line-height: 56px; color: #07040f; }
+    /* end card */
+    #e-wrap { position: absolute; inset: 0; opacity: 0; }
+    #e-1 { position: absolute; left: 0; right: 0; top: 430px; text-align: center; font-family: "Oswald", sans-serif; font-weight: 600; font-size: 170px; line-height: 1;
+      text-transform: uppercase; color: #fff0f7; text-shadow: 0 0 4px #ffffff, 0 0 16px #ff2e88, 0 0 40px #ff2e88, 0 0 90px rgba(255,46,136,0.8); }
+    #e-2 { position: absolute; left: 0; right: 0; top: 630px; text-align: center; font-family: "Oswald", sans-serif; font-weight: 600; font-size: 104px; line-height: 1;
+      text-transform: uppercase; color: #effeff; text-shadow: 0 0 4px #ffffff, 0 0 16px #00f0ff, 0 0 40px #00f0ff; }
+    #e-jp { position: absolute; left: 0; right: 0; top: 340px; text-align: center; font-family: "Noto Sans JP", sans-serif; font-weight: 900; font-size: 44px;
+      color: rgba(255,255,255,0.7); letter-spacing: 0.3em; }
+    #e-pill { position: absolute; left: 200px; width: 680px; top: 820px; height: 80px; border: 3px solid #ff2e88; background: rgba(8,4,22,0.85);
+      box-shadow: 0 0 22px rgba(255,46,136,0.7); text-align: center; font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: 32px;
+      line-height: 74px; color: #ffffff; }
+    #e-pill b { color: #7ffaff; }
+    #c-flash { position: absolute; inset: 0; background: #ffffff; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="cta" data-width="1080" data-height="1920">
+    <div id="c-wrap">
+      <div id="c-l1">Ye sab kuch</div>
+      <div id="c-l2">Seekhna hai?</div>
+      <div id="c-card">
+        <div id="c-av">T</div>
+        <div id="c-name">TECHIE</div>
+        <div id="c-sub" class="hud">AI • APPS</div>
+        <div id="c-bell"><b></b><i></i><u></u></div>
+        <div id="c-btn" data-layout-allow-overlap>SUBSCRIBE</div>
+        <div id="c-btn2">SUBSCRIBED ✓</div>
+        <div id="c-burst"></div>
+        <div id="c-like"><div id="c-arw"></div><span>LIKE</span></div>
+        <div id="c-cnt" class="hud">ZAROOR KARNA</div>
+        <div id="c-field">
+          <div id="c-ph">Comment likho...</div>
+          <div id="c-typed">TECHIE</div>
+          <div id="c-cur"></div>
+          <div id="c-send">SEND</div>
+        </div>
+      </div>
+    </div>
+    <div id="e-wrap">
+      <div id="e-jp">またね</div>
+      <div id="e-1">Milte hain</div>
+      <div id="e-2">Agli video mein</div>
+      <div id="e-pill">SUBSCRIBE • LIKE • <b>COMMENT "TECHIE"</b></div>
+    </div>
+    <div id="c-flash" data-layout-ignore></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // local t = absolute - 46.15
+    tl.fromTo("#c-wrap", { scaleY: 0.01, scaleX: 1.2 }, { scaleY: 1, scaleX: 1, duration: 0.24, ease: "expo.out" }, 0);
+    tl.fromTo("#c-l1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0.85);
+    tl.fromTo("#c-l2", { opacity: 0, scale: 1.15 }, { opacity: 1, scale: 1, duration: 0.3, ease: "expo.out" }, 1.86);
+    tl.set("#c-l2", { opacity: 0.35 }, 2.2);
+    tl.set("#c-l2", { opacity: 1 }, 2.25);
+    // channel card boots on "YouTube" (3.11)
+    tl.fromTo("#c-card", { opacity: 0, scaleY: 0.02, scaleX: 0.7 }, { opacity: 1, scaleY: 0.02, scaleX: 1, duration: 0.12, ease: "power2.out" }, 2.9);
+    tl.to("#c-card", { scaleY: 1, duration: 0.26, ease: "expo.out" }, 3.02);
+    // subscribe click (4.46)
+    tl.fromTo("#c-btn", { scale: 1 }, { scale: 0.9, duration: 0.08, ease: "power2.in" }, 4.4);
+    tl.to("#c-btn", { scale: 1, opacity: 0, duration: 0.14, ease: "power2.out" }, 4.48);
+    tl.fromTo("#c-btn2", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2)" }, 4.5);
+    // bell rings (5.0)
+    tl.to(["#c-bell b", "#c-bell i", "#c-bell u"], { borderColor: "#ffc23d", backgroundColor: "#ffc23d", duration: 0.1 }, 5.0);
+    tl.set("#c-bell b", { backgroundColor: "rgba(0,0,0,0)" }, 5.0);
+    tl.fromTo("#c-bell", { rotation: 0 }, { rotation: 18, duration: 0.08, yoyo: true, repeat: 7, ease: "sine.inOut", transformOrigin: "50% 0%" }, 5.0);
+    tl.set("#c-bell", { rotation: 0 }, 5.65);
+    tl.fromTo("#c-bell", { filter: "drop-shadow(0 0 0px #ffc23d)" }, { filter: "drop-shadow(0 0 12px #ffc23d)", duration: 0.2 }, 5.0);
+    // like (6.27)
+    tl.to("#c-like", { backgroundColor: "#ff2e88", borderColor: "#ff2e88", color: "#14061f", boxShadow: "0 0 26px rgba(255,46,136,0.9)", duration: 0.1 }, 6.27);
+    tl.to("#c-arw", { borderBottomColor: "#14061f", duration: 0.1 }, 6.27);
+    tl.fromTo("#c-like", { scale: 1.18 }, { scale: 1, duration: 0.4, ease: "back.out(3)" }, 6.27);
+    tl.fromTo("#c-burst", { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.5, duration: 0.5, ease: "power2.out" }, 6.3);
+    tl.fromTo("#c-cnt", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 6.6);
+    // comment TECHIE typed (8.07)
+    tl.set("#c-typed", { clipPath: "inset(0% 100% 0% 0%)" }, 0);
+    tl.set("#c-ph", { opacity: 0 }, 8.0);
+    tl.to("#c-typed", { clipPath: "inset(0% 0% 0% 0%)", duration: 0.42, ease: "steps(6)" }, 8.07);
+    tl.fromTo("#c-cur", { x: 0 }, { x: 176, duration: 0.42, ease: "steps(6)" }, 8.07);
+    tl.fromTo("#c-cur", { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "steps(1)", yoyo: true, repeat: 3 }, 8.55);
+    tl.fromTo("#c-send", { scale: 1 }, { scale: 1.12, duration: 0.12, yoyo: true, repeat: 1, ease: "power2.out" }, 8.95);
+    tl.fromTo("#c-field", { borderColor: "rgba(0,240,255,0.55)" }, { borderColor: "rgba(0,240,255,1)", boxShadow: "0 0 24px rgba(0,240,255,0.7)", duration: 0.2 }, 8.07);
+    // glitch to end card (9.45 - 9.64)
+    tl.set("#c-wrap", { x: -22, skewX: 10 }, 9.42);
+    tl.set("#c-wrap", { x: 24, skewX: -8 }, 9.47);
+    tl.to("#c-wrap", { scaleY: 0.01, scaleX: 1.2, duration: 0.1, ease: "power4.in" }, 9.5);
+    tl.set("#c-wrap", { opacity: 0 }, 9.6);
+    tl.fromTo("#c-flash", { opacity: 0 }, { opacity: 0.5, duration: 0.04 }, 9.58);
+    tl.to("#c-flash", { opacity: 0, duration: 0.08 }, 9.62);
+    // end card (9.64)
+    tl.set("#e-wrap", { opacity: 1 }, 9.6);
+    tl.fromTo("#e-1", { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 0.3, ease: "expo.out" }, 9.62);
+    [9.96, 10.01, 10.08, 10.12].forEach((t, i) => tl.set("#e-1", { opacity: i % 2 ? 1 : 0.3 }, t));
+    tl.fromTo("#e-2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "expo.out" }, 10.0);
+    tl.fromTo("#e-jp", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 10.2);
+    tl.fromTo("#e-pill", { opacity: 0, scaleX: 0.3 }, { opacity: 1, scaleX: 1, duration: 0.35, ease: "expo.out" }, 10.25);
+    [11.6, 11.65, 11.72, 11.76].forEach((t, i) => tl.set("#e-2", { opacity: i % 2 ? 1 : 0.35 }, t));
+    window.__timelines["cta"] = tl;
+  </script>
+</template>

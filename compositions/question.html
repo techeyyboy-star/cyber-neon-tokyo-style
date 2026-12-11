@@ -1,0 +1,72 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #q-wrap { position: absolute; inset: 0; }
+    .hud { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 28px; letter-spacing: 0.12em; color: #7ffaff; }
+    #q-label { position: absolute; left: 0; right: 0; top: 318px; text-align: center; color: #ff5aa8; }
+    #q-sign { position: absolute; left: 300px; top: 390px; width: 480px; height: 480px; }
+    #q-ring { position: absolute; left: 20px; top: 20px; width: 440px; height: 440px; border-radius: 50%; border: 6px solid #00f0ff;
+      background: rgba(8,4,22,0.7); box-shadow: 0 0 30px rgba(0,240,255,0.85), inset 0 0 30px rgba(0,240,255,0.4); }
+    #q-dash { position: absolute; left: 0; top: 0; width: 480px; height: 480px; border-radius: 50%; border: 4px dashed rgba(255,46,136,0.85); }
+    .q-in { position: absolute; left: 0; right: 0; top: 0; height: 480px; display: flex; align-items: center; justify-content: center;
+      font-family: "Oswald", sans-serif; font-weight: 600; line-height: 1; }
+    #q-mark { font-size: 320px; color: #fff0f7; text-shadow: 0 0 4px #ffffff, 0 0 16px #ff2e88, 0 0 40px #ff2e88, 0 0 80px rgba(255,46,136,0.8); }
+    #q-six { font-size: 330px; color: #effeff; text-shadow: 0 0 4px #ffffff, 0 0 16px #00f0ff, 0 0 40px #00f0ff, 0 0 80px rgba(0,240,255,0.8); }
+    #q-l1 { position: absolute; left: 0; right: 0; top: 900px; text-align: center; font-family: "Oswald", sans-serif; font-weight: 400;
+      font-size: 80px; line-height: 1.02; color: #ffffff; text-transform: uppercase; }
+    #q-l1 b { font-weight: 600; color: #fff0f7; text-shadow: 0 0 4px #ffffff, 0 0 14px #ff2e88, 0 0 32px #ff2e88; }
+    #q-l2 { position: absolute; left: 0; right: 0; top: 900px; text-align: center; font-family: "Oswald", sans-serif; font-weight: 600;
+      font-size: 96px; line-height: 1; color: #effeff; text-transform: uppercase; text-shadow: 0 0 4px #ffffff, 0 0 14px #00f0ff, 0 0 32px #00f0ff; }
+    #q-load { position: absolute; left: 240px; width: 600px; top: 1020px; height: 40px; }
+    #q-load .hud { position: absolute; left: 0; top: 0; font-size: 28px; }
+    #q-load #q-pct { position: absolute; left: auto; right: 0; top: 0; }
+    #q-bar { position: absolute; left: 0; right: 0; top: 34px; height: 8px; background: rgba(0,240,255,0.18); }
+    #q-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #00f0ff; box-shadow: 0 0 14px #00f0ff; }
+  </style>
+  <div id="root" data-composition-id="question" data-width="1080" data-height="1920">
+    <div id="q-wrap">
+      <div id="q-label" class="hud">SOCH RAHE HO...</div>
+      <div id="q-sign">
+        <div id="q-dash"></div>
+        <div id="q-ring"></div>
+        <div id="q-mark" class="q-in">?</div>
+        <div id="q-six" class="q-in">6</div>
+      </div>
+      <div id="q-l1">Kis tarah ka<br><b>content?</b></div>
+      <div id="q-l2">6 cheezein</div>
+      <div id="q-load"><span class="hud">LOADING LIST</span><span class="hud" id="q-pct">06 ITEMS</span><div id="q-bar"><div id="q-fill"></div></div></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // local t = absolute - 12.95
+    tl.fromTo("#q-wrap", { scaleY: 0.01, scaleX: 1.2 }, { scaleY: 1, scaleX: 1, duration: 0.24, ease: "expo.out" }, 0);
+    tl.fromTo("#q-ring", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.6, ease: "expo.out" }, 0.1);
+    tl.fromTo("#q-dash", { opacity: 0, rotation: 0 }, { opacity: 1, rotation: 120, duration: 6.4, ease: "none" }, 0.2);
+    tl.fromTo("#q-mark", { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.3);
+    [0.38, 0.52, 2.0, 2.08].forEach((t, i) => tl.set("#q-mark", { opacity: i % 2 ? 1 : 0.25 }, t));
+    tl.set("#q-mark", { opacity: 1 }, 0.45);
+    tl.set("#q-mark", { opacity: 1 }, 0.58);
+    tl.fromTo("#q-label", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0.55);
+    tl.fromTo("#q-mark", { rotation: -8 }, { rotation: 8, duration: 1.1, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0.3);
+    tl.fromTo("#q-l1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 2.98);
+    // "To" (4.67): glitch swap ? -> 6
+    tl.set("#q-sign", { x: -18, skewX: 10 }, 4.55);
+    tl.set("#q-mark", { textShadow: "-12px 0 #00f0ff, 12px 0 #ff2e88" }, 4.55);
+    tl.set("#q-sign", { x: 20, skewX: -8 }, 4.6);
+    tl.set("#q-mark", { opacity: 0 }, 4.65);
+    tl.set("#q-sign", { x: 0, skewX: 0 }, 4.67);
+    tl.fromTo("#q-six", { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: 0.3, ease: "expo.out" }, 4.65);
+    tl.to("#q-ring", { borderColor: "#ff2e88", boxShadow: "0 0 34px rgba(255,46,136,0.9), inset 0 0 30px rgba(255,46,136,0.45)", duration: 0.2 }, 4.65);
+    tl.fromTo("#q-sign", { scale: 1.08 }, { scale: 1, duration: 0.5, ease: "power3.out" }, 4.67);
+    tl.to("#q-l1", { opacity: 0, duration: 0.15 }, 4.55);
+    tl.fromTo("#q-l2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 4.8);
+    // "main aapko bataata hoon" — list loads
+    tl.fromTo("#q-load", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 5.2);
+    tl.fromTo("#q-fill", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 1.2, ease: "power2.inOut" }, 5.3);
+    // dive through the 6 (6.55 - 6.85)
+    tl.to(["#q-l2", "#q-load", "#q-label"], { opacity: 0, duration: 0.12 }, 6.5);
+    tl.to("#q-sign", { scale: 5, opacity: 0, duration: 0.32, ease: "power3.in" }, 6.52);
+    window.__timelines["question"] = tl;
+  </script>
+</template>

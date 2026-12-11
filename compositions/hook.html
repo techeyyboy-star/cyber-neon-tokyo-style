@@ -1,0 +1,76 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #h-wrap { position: absolute; inset: 0; }
+    .hud { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 28px; letter-spacing: 0.12em; color: #7ffaff; }
+    #h-top { position: absolute; left: 120px; right: 200px; top: 318px; display: flex; justify-content: space-between; }
+    #h-rec { color: #ff5aa8; }
+    .neon { font-family: "Oswald", sans-serif; font-weight: 600; text-transform: uppercase; text-align: center; line-height: 0.92; }
+    .np { color: #fff0f7; text-shadow: 0 0 4px #ffffff, 0 0 14px #ff2e88, 0 0 32px #ff2e88, 0 0 70px rgba(255,46,136,0.8); }
+    .nc { color: #effeff; text-shadow: 0 0 4px #ffffff, 0 0 14px #00f0ff, 0 0 32px #00f0ff, 0 0 70px rgba(0,240,255,0.75); }
+    #h-hello { position: absolute; left: 0; right: 0; top: 370px; font-size: 250px; }
+    #h-guys { position: absolute; left: 0; right: 0; top: 600px; font-size: 210px; }
+    #h-jp { position: absolute; left: 60px; top: 420px; font-family: "Noto Sans JP", sans-serif; font-weight: 900; font-size: 34px;
+      color: rgba(255,255,255,0.55); writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 0.1em; }
+    #h-panel { position: absolute; left: 130px; width: 750px; top: 840px; height: 200px; background: rgba(8,4,22,0.85);
+      border: 2px solid rgba(0,240,255,0.75); box-shadow: 0 0 30px rgba(0,240,255,0.35), inset 0 0 24px rgba(0,240,255,0.12); }
+    #h-ph { position: absolute; left: 0; right: 0; top: 0; height: 50px; background: rgba(0,240,255,0.14); border-bottom: 2px solid rgba(0,240,255,0.5);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 22px; }
+    #h-ph .hud { font-size: 28px; }
+    #h-play { position: absolute; left: 30px; top: 74px; width: 140px; height: 100px; border: 4px solid #ff2e88; border-radius: 26px;
+      box-shadow: 0 0 18px rgba(255,46,136,0.9), inset 0 0 14px rgba(255,46,136,0.5); }
+    #h-tri { position: absolute; left: 55px; top: 26px; width: 0; height: 0; border-top: 24px solid rgba(0,0,0,0); border-bottom: 24px solid rgba(0,0,0,0);
+      border-left: 40px solid #ff5aa8; }
+    #h-txt { position: absolute; left: 200px; right: 20px; top: 70px; font-family: "Oswald", sans-serif; font-weight: 500; font-size: 46px; line-height: 1.12;
+      color: #ffffff; text-transform: uppercase; }
+    #h-yt { color: #ff5aa8; text-shadow: 0 0 12px rgba(255,46,136,0.9); }
+    #h-flash { position: absolute; inset: 0; background: #ffffff; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="hook" data-width="1080" data-height="1920">
+    <div id="h-wrap">
+      <div id="h-top"><span class="hud">// SIGNAL ON</span><span class="hud" style="color:#ff5aa8"><span id="h-rec">●</span> REC</span></div>
+      <div id="h-jp" data-layout-ignore>こんにちは</div>
+      <div id="h-hello" class="neon np">Hello</div>
+      <div id="h-guys" class="neon nc">Guys!</div>
+      <div id="h-panel">
+        <div id="h-ph"><span class="hud">ようこそ // WELCOME</span><span class="hud" style="color:#ff5aa8">NEW</span></div>
+        <div id="h-play"><div id="h-tri"></div></div>
+        <div id="h-txt">Mere naye <span id="h-yt">YouTube</span><br>channel par</div>
+      </div>
+    </div>
+    <div id="h-flash" data-layout-ignore></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // frame 0: HELLO already lit; a quick neon stutter after
+    tl.fromTo("#h-hello", { scale: 1.04 }, { scale: 1, duration: 0.6, ease: "power3.out" }, 0);
+    tl.set("#h-hello", { opacity: 0.35 }, 0.22);
+    tl.set("#h-hello", { opacity: 1 }, 0.27);
+    tl.set("#h-hello", { opacity: 0.6 }, 0.34);
+    tl.set("#h-hello", { opacity: 1 }, 0.38);
+    // GUYS flickers on (0.66)
+    tl.fromTo("#h-guys", { opacity: 0 }, { opacity: 0.5, duration: 0.04 }, 0.6);
+    tl.set("#h-guys", { opacity: 0.1 }, 0.66);
+    tl.set("#h-guys", { opacity: 1 }, 0.71);
+    tl.set("#h-guys", { opacity: 0.45 }, 0.78);
+    tl.set("#h-guys", { opacity: 1 }, 0.82);
+    tl.fromTo("#h-jp", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0.9);
+    // WELCOME panel boots (1.38)
+    tl.fromTo("#h-panel", { opacity: 0, scaleY: 0.04, scaleX: 0.6 }, { opacity: 1, scaleY: 0.04, scaleX: 1, duration: 0.16, ease: "power2.out" }, 1.3);
+    tl.to("#h-panel", { scaleY: 1, duration: 0.22, ease: "expo.out" }, 1.46);
+    tl.fromTo("#h-txt", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.3, ease: "power3.out" }, 2.65);
+    tl.fromTo("#h-play", { opacity: 0.25 }, { opacity: 1, duration: 0.1 }, 3.3);
+    tl.fromTo("#h-play", { scale: 0.8 }, { scale: 1, duration: 0.45, ease: "back.out(2.5)" }, 3.3);
+    tl.fromTo("#h-rec", { opacity: 1 }, { opacity: 0.25, duration: 0.5, ease: "steps(1)", repeat: 7, yoyo: true }, 0);
+    // glitch out into the next scene (4.4 - 4.75): jitter, RGB split, CRT collapse
+    tl.set("#h-wrap", { x: -22, skewX: 10 }, 4.38);
+    tl.set(["#h-hello", "#h-guys"], { textShadow: "-10px 0 #00f0ff, 10px 0 #ff2e88" }, 4.38);
+    tl.set("#h-wrap", { x: 26, skewX: -8 }, 4.43);
+    tl.set("#h-wrap", { x: -8, skewX: 3 }, 4.48);
+    tl.to("#h-wrap", { scaleY: 0.01, scaleX: 1.2, duration: 0.14, ease: "power4.in" }, 4.52);
+    tl.fromTo("#h-flash", { opacity: 0 }, { opacity: 0.55, duration: 0.06 }, 4.62);
+    tl.to("#h-flash", { opacity: 0, duration: 0.07 }, 4.68);
+    tl.set("#h-wrap", { opacity: 0 }, 4.67);
+    window.__timelines["hook"] = tl;
+  </script>
+</template>

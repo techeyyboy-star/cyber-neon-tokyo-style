@@ -1,0 +1,94 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #p-wrap { position: absolute; inset: 0; }
+    .hud { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 28px; letter-spacing: 0.12em; color: #7ffaff; }
+    #p-label { position: absolute; left: 0; right: 0; top: 318px; text-align: center; }
+    #p-stage { position: absolute; left: 0; right: 0; top: 380px; height: 400px; perspective: 1400px; }
+    .scr { position: absolute; top: 40px; width: 300px; height: 330px; background: #0a0618; border: 3px solid; border-radius: 14px; overflow: hidden; }
+    .scr.p { border-color: #ff2e88; box-shadow: 0 0 26px rgba(255,46,136,0.75); }
+    .scr.c { border-color: #00f0ff; box-shadow: 0 0 26px rgba(0,240,255,0.7); }
+    .scr.v { border-color: #9b5cff; box-shadow: 0 0 26px rgba(155,92,255,0.75); }
+    #scr1 { left: 90px; } #scr2 { left: 390px; top: 0px; width: 300px; height: 370px; } #scr3 { left: 690px; }
+    .art { position: absolute; left: 0; right: 0; top: 0; bottom: 70px; }
+    .playc { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -60px 0 0 -42px; border-radius: 50%;
+      border: 3px solid #ffffff; background: rgba(0,0,0,0.35); }
+    .playc i { position: absolute; left: 31px; top: 22px; border-top: 18px solid rgba(0,0,0,0); border-bottom: 18px solid rgba(0,0,0,0); border-left: 28px solid #ffffff; }
+    .meta { position: absolute; left: 16px; right: 16px; bottom: 18px; height: 36px; }
+    .track { position: absolute; left: 0; right: 0; top: 0; height: 6px; background: rgba(255,255,255,0.18); border-radius: 3px; }
+    .fill { position: absolute; left: 0; top: 0; height: 6px; width: 100%; border-radius: 3px; }
+    .tag { position: absolute; left: 0; top: 14px; font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: 30px; color: #ffffff; }
+    #p-t1 { position: absolute; left: 0; right: 0; top: 800px; text-align: center; font-family: "Oswald", sans-serif; font-weight: 300;
+      font-size: 84px; line-height: 1; color: #ffffff; text-transform: uppercase; }
+    #p-t1 b { font-weight: 600; color: #effeff; text-shadow: 0 0 4px #ffffff, 0 0 14px #00f0ff, 0 0 32px #00f0ff; }
+    #p-t2 { position: absolute; left: 0; right: 0; top: 905px; text-align: center; font-family: "Oswald", sans-serif; font-weight: 600;
+      font-size: 90px; line-height: 1; text-transform: uppercase; color: #fff0f7;
+      text-shadow: 0 0 4px #ffffff, 0 0 14px #ff2e88, 0 0 32px #ff2e88, 0 0 70px rgba(255,46,136,0.8); }
+    #p-stamp { position: absolute; left: 330px; top: 560px; width: 420px; padding: 14px 0 16px; text-align: center; background: rgba(8,4,22,0.9);
+      border: 4px solid #00f0ff; box-shadow: 0 0 30px rgba(0,240,255,0.8); font-family: "Oswald", sans-serif; font-weight: 600; font-size: 60px;
+      color: #effeff; text-transform: uppercase; text-shadow: 0 0 14px rgba(0,240,255,0.9); }
+    #p-flash { position: absolute; inset: 0; background: #ffffff; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="promise" data-width="1080" data-height="1920">
+    <div id="p-wrap">
+      <div id="p-label" class="hud">AAJ SE // IS CHANNEL PAR</div>
+      <div id="p-stage">
+        <div id="scr1" class="scr c">
+          <div class="art" style="background:linear-gradient(150deg,#00f0ff 0%,#3a2bff 60%,#120a30 100%)"></div>
+          <div class="playc"><i></i></div>
+          <div class="meta"><div class="track"><div class="fill" id="f1" style="background:#00f0ff"></div></div><div class="tag">AI</div></div>
+        </div>
+        <div id="scr2" class="scr p">
+          <div class="art" style="background:linear-gradient(160deg,#ff2e88 0%,#9b5cff 55%,#16082e 100%)"></div>
+          <div class="playc"><i></i></div>
+          <div class="meta"><div class="track"><div class="fill" id="f2" style="background:#ff2e88"></div></div><div class="tag">NEW</div></div>
+        </div>
+        <div id="scr3" class="scr v">
+          <div class="art" style="background:linear-gradient(150deg,#ffc23d 0%,#ff2e88 55%,#1a0830 100%)"></div>
+          <div class="playc"><i></i></div>
+          <div class="meta"><div class="track"><div class="fill" id="f3" style="background:#9b5cff"></div></div><div class="tag">APPS</div></div>
+        </div>
+      </div>
+      <div id="p-stamp" data-layout-allow-overlap>✓ Kaam ka</div>
+      <div id="p-t1"><b id="p-naye">Naye</b> aur</div>
+      <div id="p-t2">Mazedaar videos</div>
+    </div>
+    <div id="p-flash" data-layout-ignore></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // local t = absolute - 4.75
+    // CRT power-on
+    tl.fromTo("#p-wrap", { scaleY: 0.01, scaleX: 1.2, opacity: 1 }, { scaleY: 1, scaleX: 1, duration: 0.24, ease: "expo.out" }, 0);
+    tl.fromTo("#p-label", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 1.3);
+    // billboards flicker on, one by one
+    [["#scr1", 0.3, -24], ["#scr2", 0.55, 0], ["#scr3", 0.8, 24]].forEach(([s, t, ry]) => {
+      tl.fromTo(s, { opacity: 0, rotationY: ry * 1.6, y: 40 }, { opacity: 1, rotationY: ry, y: 0, duration: 0.6, ease: "expo.out" }, t);
+      tl.set(s, { opacity: 0.3 }, t + 0.12);
+      tl.set(s, { opacity: 1 }, t + 0.17);
+    });
+    // playback bars run once "videos" is said
+    ["#f1", "#f2", "#f3"].forEach((f, i) => {
+      tl.fromTo(f, { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 2.6 + i * 0.4, ease: "none" }, 4.84);
+    });
+    // title: "naye aur" (3.71) then "MAZEDAAR videos" (4.25)
+    tl.fromTo("#p-t1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 3.66);
+    tl.set("#p-naye", { opacity: 0.3 }, 3.8);
+    tl.set("#p-naye", { opacity: 1 }, 3.85);
+    tl.fromTo("#p-t2", { opacity: 0, scale: 1.15 }, { opacity: 1, scale: 1, duration: 0.35, ease: "expo.out" }, 4.2);
+    tl.set("#p-t2", { textShadow: "-8px 0 #00f0ff, 8px 0 #ff2e88" }, 4.2);
+    tl.set("#p-t2", { textShadow: "0 0 4px #ffffff, 0 0 14px #ff2e88, 0 0 32px #ff2e88, 0 0 70px rgba(255,46,136,0.8)" }, 4.3);
+    // "kaam" (7.06): stamp slams onto the centre screen
+    tl.fromTo("#p-stamp", { opacity: 0, scale: 1.8, rotation: -14 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.3, ease: "power4.in" }, 6.85);
+    tl.fromTo("#p-stage", { x: 0 }, { x: 8, duration: 0.05, repeat: 3, yoyo: true, ease: "none" }, 7.15);
+    // glitch out (7.9 - 8.2)
+    tl.set("#p-wrap", { x: 24, skewX: -9 }, 7.86);
+    tl.set("#p-t2", { textShadow: "-12px 0 #00f0ff, 12px 0 #ff2e88" }, 7.86);
+    tl.set("#p-wrap", { x: -20, skewX: 7 }, 7.92);
+    tl.to("#p-wrap", { scaleY: 0.01, scaleX: 1.2, duration: 0.13, ease: "power4.in" }, 7.98);
+    tl.fromTo("#p-flash", { opacity: 0 }, { opacity: 0.5, duration: 0.05 }, 8.08);
+    tl.to("#p-flash", { opacity: 0, duration: 0.06 }, 8.13);
+    tl.set("#p-wrap", { opacity: 0 }, 8.12);
+    window.__timelines["promise"] = tl;
+  </script>
+</template>
